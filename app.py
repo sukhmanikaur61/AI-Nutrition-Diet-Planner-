@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 from datetime import date
+import google.generativeai as genai
 
 # ----------------------------------------------------------------------------
 # PAGE CONFIG
@@ -11,6 +12,45 @@ st.set_page_config(
     page_icon="🥗",
     layout="wide",
 )
+
+# ----------------------------------------------------------------------------
+# GOOGLE GEMINI CONFIGURATION
+# ----------------------------------------------------------------------------
+GEMINI_AVAILABLE = False
+try:
+    GOOGLE_API_KEY = st.secrets["GOOGLE_API_KEY"]
+    genai.configure(api_key=GOOGLE_API_KEY)
+    gemini_model = genai.GenerativeModel("gemini-1.5-flash")
+    GEMINI_AVAILABLE = True
+except Exception:
+    # No key configured yet — app still works with the rule-based engine only.
+    GEMINI_AVAILABLE = False
+
+
+def generate_ai_diet_advice(profile: dict) -> str:
+    """Ask Gemini for a short, personalized narrative diet plan & tips,
+    on top of the rule-based calorie/macro numbers already calculated."""
+    prompt = f"""
+You are a certified nutrition assistant. Based on the following user profile,
+write a short, encouraging, personalized diet plan summary (150-200 words)
+with 3-4 practical tips. Do not repeat raw numbers back verbatim if not needed,
+just give useful, actionable, friendly guidance.
+
+Name: {profile['name']}
+Age: {profile['age']}
+Gender: {profile['gender']}
+Weight: {profile['weight']} kg
+Height: {profile['height']} cm
+BMI: {profile['bmi']:.1f} ({profile['category']})
+Activity level: {profile['activity']}
+Goal: {profile['goal']}
+Dietary preference: {profile['diet_pref']}
+Allergies/avoid: {profile['allergies'] or 'None'}
+Daily calorie target: {profile['target_calories']} kcal
+Protein/Carbs/Fat targets (g): {profile['protein_g']}/{profile['carbs_g']}/{profile['fat_g']}
+"""
+    response = gemini_model.generate_content(prompt)
+    return response.text
 
 # ----------------------------------------------------------------------------
 # SESSION STATE
@@ -218,6 +258,30 @@ with tab1:
             st.warning(
                 "Your profile indicates a health condition that may need medical supervision. "
                 "Please consult a certified dietitian or doctor before starting any new diet plan."
+            )
+
+        st.markdown("#### 🤖 AI-Generated Personalized Advice")
+        if GEMINI_AVAILABLE:
+            if st.button("Get AI Diet Advice (Gemini)"):
+                with st.spinner("Generating personalized advice..."):
+                    try:
+                        profile = {
+                            "name": name, "age": age, "gender": gender,
+                            "weight": weight, "height": height,
+                            "bmi": bmi, "category": category,
+                            "activity": activity, "goal": goal,
+                            "diet_pref": diet_pref, "allergies": allergies,
+                            "target_calories": target_calories,
+                            "protein_g": protein_g, "carbs_g": carbs_g, "fat_g": fat_g,
+                        }
+                        advice = generate_ai_diet_advice(profile)
+                        st.success(advice)
+                    except Exception as e:
+                        st.error(f"Couldn't fetch AI advice right now: {e}")
+        else:
+            st.caption(
+                "AI-generated advice is disabled — no `GOOGLE_API_KEY` found in secrets. "
+                "The rule-based plan above still works fully without it."
             )
     else:
         st.info("Fill in your details in the sidebar and click **Generate My Diet Plan** to get started.")
