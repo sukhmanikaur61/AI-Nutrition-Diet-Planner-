@@ -293,13 +293,13 @@ if generate or st.session_state.generated:
             st.write(item["name"])
             st.caption(f"{item['cal']} kcal")
             st.markdown("### 💡 Why This Plan?")
-            st.write("""
-            - 🎯 Based on your fitness goal
-            - 🏃 Adjusted according to your activity level
-            - 🥗 Considers your diet preference
-            - ⚠️ Checks your entered allergies
-            - 🤖 Provides additional AI-generated guidance
-            """)
+    st.write("""
+    - 🎯 Based on your fitness goal
+    - 🏃 Adjusted according to your activity level
+    - 🥗 Considers your diet preference
+    - ⚠️ Checks your entered allergies
+    - 🤖 Provides additional AI-generated guidance
+    """)
 
     if bmi >= 30 or bmi < 16 or age >= 60:
         st.warning("Your profile may need medical supervision — please consult a certified dietitian/doctor.")
