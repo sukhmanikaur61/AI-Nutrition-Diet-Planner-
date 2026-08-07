@@ -342,3 +342,17 @@ st.markdown(
     "</div>",
     unsafe_allow_html=True
 )
+st.markdown("---")
+
+st.markdown("""
+<div style="
+    text-align:center;
+    color:#1f2937 !important;
+    font-size:14px;
+    line-height:1.8;
+">
+    <b style="color:#14532d !important;">🥗 AI Nutrition & Diet Planner</b><br>
+    <span style="color:#1f2937 !important;">Built using Python + Streamlit + Gemini AI</span><br>
+    <span style="color:#1f2937 !important;">General wellness guidance only</span>
+</div>
+""", unsafe_allow_html=True)
