@@ -2,6 +2,56 @@ import streamlit as st
 import google.generativeai as genai
 
 st.set_page_config(page_title="AI Nutrition & Diet Planner", page_icon="🥗", layout="centered")
+# ---------------- Custom Background & Styling ----------------
+st.markdown("""
+<style>
+/* Main background */
+.stApp {
+    background: linear-gradient(135deg, #f7fff8 0%, #e8f5e9 50%, #f1f8e9 100%);
+}
+
+/* Main content */
+.main {
+    background: transparent;
+}
+
+/* Title */
+h1 {
+    color: #2e7d32;
+    font-weight: 700;
+}
+
+/* Subheadings */
+h2, h3 {
+    color: #388e3c;
+}
+
+/* Cards / metrics */
+div[data-testid="metric-container"] {
+    background-color: rgba(255, 255, 255, 0.85);
+    border-radius: 15px;
+    padding: 15px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.08);
+}
+
+/* Buttons */
+.stButton > button {
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 10px 20px;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #e8f5e9, #f1f8e9);
+}
+
+/* Info boxes */
+div[data-testid="stAlert"] {
+    border-radius: 12px;
+}
+</style>
+""", unsafe_allow_html=True)
 
 # ---------------- Gemini setup ----------------
 GEMINI_AVAILABLE = False
