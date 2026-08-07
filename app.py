@@ -239,25 +239,6 @@ st.markdown("""
 <div class="hero">
     <div class="hero-content">
         <div class="hero-title">🥗 AI Nutrition & Diet Planner</div>
-        st.markdown("### 🔄 How It Works")
-
-c1, c2, c3, c4 = st.columns(4)
-
-with c1:
-    st.markdown("👤 **1. Profile**")
-    st.caption("Enter your personal details")
-
-with c2:
-    st.markdown("🧮 **2. Calculate**")
-    st.caption("BMI, BMR, TDEE & calories")
-
-with c3:
-    st.markdown("🍽️ **3. Meal Plan**")
-    st.caption("Get meals based on your needs")
-
-with c4:
-    st.markdown("🤖 **4. AI Advice**")
-    st.caption("Get personalized tips from Gemini")
         <div class="hero-subtitle">
             Personalized nutrition powered by Python + Gemini AI
         </div>
