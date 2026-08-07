@@ -286,13 +286,17 @@ if generate or st.session_state.generated:
     f"and {f}g fat**."
     )
     st.markdown("#### Today's Meal Plan")
+    
     cols = st.columns(4)
+    
     for col, (slot, item) in zip(cols, plan.items()):
         with col:
             st.markdown(f"**{slot}**")
             st.write(item["name"])
             st.caption(f"{item['cal']} kcal")
-            st.markdown("### 💡 Why This Plan?")
+            
+    st.markdown("### 💡 Why This Plan?")
+    
     st.write("""
     - 🎯 Based on your fitness goal
     - 🏃 Adjusted according to your activity level
