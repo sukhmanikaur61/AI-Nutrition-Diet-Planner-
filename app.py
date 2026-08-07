@@ -334,36 +334,11 @@ else:
 
 st.markdown("---")
 
-st.markdown("""
-<div style="
-    background-color: white;
-    padding: 18px;
-    border-radius: 15px;
-    text-align: center;
-    margin-top: 20px;
-">
-    <div style="
-        color: #14532d;
-        font-size: 20px;
-        font-weight: bold;
-    ">
-        🥗 AI Nutrition & Diet Planner
-    </div>
-
-    <div style="
-        color: #1f2937;
-        font-size: 14px;
-        margin-top: 5px;
-    ">
-        Built using Python + Streamlit + Gemini AI
-    </div>
-
-    <div style="
-        color: #1f2937;
-        font-size: 13px;
-        margin-top: 5px;
-    ">
-        General wellness guidance only
-    </div>
-</div>
-""", unsafe_allow_html=True)
+st.markdown(
+    "<div style='text-align:center;'>"
+    "🥗 <b>AI Nutrition & Diet Planner</b><br>"
+    "Built using Python + Streamlit + Gemini AI<br>"
+    "General wellness guidance only"
+    "</div>",
+    unsafe_allow_html=True
+)
