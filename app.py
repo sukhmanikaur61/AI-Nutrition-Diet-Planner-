@@ -140,6 +140,7 @@ st.markdown("""
 
 </style>
 """, unsafe_allow_html=True)
+
 # ---------------- Gemini setup ----------------
 GEMINI_AVAILABLE = False
 try:
@@ -296,14 +297,23 @@ if generate or st.session_state.generated:
             st.caption(f"{item['cal']} kcal")
             
     st.markdown("### 💡 Why This Plan?")
+
+    st.markdown("""
+    <div style="color:#1f2937; font-size:17px; line-height:2;">
+
+    st.markdown("""
+    <div style="color:#1f2937; font-size:17px; line-height:2;">
     
-    st.write("""
-    - 🎯 Based on your fitness goal
-    - 🏃 Adjusted according to your activity level
-    - 🥗 Considers your diet preference
-    - ⚠️ Checks your entered allergies
-    - 🤖 Provides additional AI-generated guidance
-    """)
+    🎯 Based on your fitness goal<br>
+    🏃 Adjusted according to your activity level<br>
+    🥗 Considers your diet preference<br>
+    ⚠️ Checks your entered allergies<br>
+    🤖 Provides additional AI-generated guidance
+    
+    </div>
+    """, unsafe_allow_html=True)
+    
+    
 
     if bmi >= 30 or bmi < 16 or age >= 60:
         st.warning("Your profile may need medical supervision — please consult a certified dietitian/doctor.")
