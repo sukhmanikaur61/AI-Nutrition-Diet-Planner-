@@ -85,6 +85,61 @@ input, textarea {
 
 </style>
 """, unsafe_allow_html=True)
+st.markdown("""
+<style>
+
+/* YOUR EXISTING CSS */
+.stApp {
+    background-color: #eaf6ec;
+}
+
+.main {
+    background-color: #eaf6ec;
+}
+
+/* ...all your other CSS... */
+
+
+/* ADD THIS NEW HERO CSS */
+.hero {
+    background-image: linear-gradient(
+        rgba(255,255,255,0.25),
+        rgba(255,255,255,0.25)
+    ),
+    url("https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1400&q=80");
+
+    background-size: cover;
+    background-position: center;
+    height: 260px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-bottom: 25px;
+    box-shadow: 0px 5px 15px rgba(0,0,0,0.12);
+}
+
+.hero-content {
+    background: rgba(255,255,255,0.88);
+    padding: 20px 35px;
+    border-radius: 15px;
+}
+
+.hero-title {
+    font-size: 38px;
+    font-weight: 800;
+    color: #14532d;
+    margin-bottom: 5px;
+}
+
+.hero-subtitle {
+    font-size: 17px;
+    color: #374151;
+}
+
+</style>
+""", unsafe_allow_html=True)
 # ---------------- Gemini setup ----------------
 GEMINI_AVAILABLE = False
 try:
