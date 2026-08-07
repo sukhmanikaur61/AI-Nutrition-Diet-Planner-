@@ -5,54 +5,86 @@ st.set_page_config(page_title="AI Nutrition & Diet Planner", page_icon="🥗", l
 # ---------------- Custom Background & Styling ----------------
 st.markdown("""
 <style>
-/* Main background */
+
+/* Main page background */
 .stApp {
-    background: linear-gradient(135deg, #f7fff8 0%, #e8f5e9 50%, #f1f8e9 100%);
+    background-color: #eaf6ec;
 }
 
-/* Main content */
+/* Main content area */
 .main {
-    background: transparent;
+    background-color: #eaf6ec;
 }
 
-/* Title */
+/* Main title */
 h1 {
-    color: #2e7d32;
-    font-weight: 700;
+    color: #14532d !important;
+    font-weight: 800;
 }
 
-/* Subheadings */
-h2, h3 {
-    color: #388e3c;
+/* Headings */
+h2, h3, h4 {
+    color: #166534 !important;
 }
 
-/* Cards / metrics */
+/* Normal text */
+p, label, span {
+    color: #1f2937;
+}
+
+/* Metric cards */
 div[data-testid="metric-container"] {
-    background-color: rgba(255, 255, 255, 0.85);
-    border-radius: 15px;
+    background-color: white;
+    border-radius: 14px;
     padding: 15px;
-    box-shadow: 0px 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid #cde5d1;
+    box-shadow: 0px 3px 10px rgba(0,0,0,0.08);
+}
+
+/* Metric numbers */
+div[data-testid="metric-container"] [data-testid="stMetricValue"] {
+    color: #14532d !important;
 }
 
 /* Buttons */
 .stButton > button {
+    background-color: #2e7d32;
+    color: white !important;
     border-radius: 10px;
+    border: none;
     font-weight: 600;
     padding: 10px 20px;
 }
 
-/* Sidebar */
-section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #e8f5e9, #f1f8e9);
+.stButton > button:hover {
+    background-color: #1b5e20;
+    color: white !important;
 }
 
-/* Info boxes */
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background-color: #dff0e2;
+}
+
+/* Sidebar text */
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span {
+    color: #1f2937 !important;
+}
+
+/* Info / warning / success boxes */
 div[data-testid="stAlert"] {
     border-radius: 12px;
 }
+
+/* Input boxes */
+input, textarea {
+    border-radius: 8px !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
-
 # ---------------- Gemini setup ----------------
 GEMINI_AVAILABLE = False
 try:
