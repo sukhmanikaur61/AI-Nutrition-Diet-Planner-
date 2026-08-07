@@ -114,7 +114,9 @@ with st.sidebar:
     allergies = st.text_input("Allergies (comma separated)", "")
     generate = st.button("Generate My Diet Plan", type="primary", use_container_width=True)
 
-if generate:
+if "generated" not in st.session_state:
+    st.session_state.generated = False
+if generate or st.session_state.generated:
     bmr = bmr_calc(weight, height, age, gender)
     tdee = bmr * ACTIVITY[activity]
     target_cal = max(1200, round(tdee + GOAL_ADJ[goal]))
@@ -122,6 +124,7 @@ if generate:
     label = bmi_label(bmi)
     p, c, f = macro_split(target_cal, goal)
     plan = meal_plan(target_cal, diet_pref, allergies)
+    st.session_state.generated = True
 
     st.subheader(f"Hi {name}, here's your plan 👋")
     col1, col2, col3, col4 = st.columns(4)
