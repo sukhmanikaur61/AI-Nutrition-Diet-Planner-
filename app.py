@@ -341,7 +341,7 @@ st.markdown("""
     font-size:14px;
     line-height:1.8;
 ">
-    <b style="color:#14532d !important;">🥗 AI Nutrition & Diet Planner</b><br>
+    <b style="color:#1f2937 !important;">🥗 AI Nutrition & Diet Planner</b><br>
     <span style="color:#1f2937 !important;">Built using Python + Streamlit + Gemini AI</span><br>
     <span style="color:#1f2937 !important;">General wellness guidance only</span>
 </div>
