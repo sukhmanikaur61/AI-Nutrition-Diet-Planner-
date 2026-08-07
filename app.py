@@ -284,7 +284,8 @@ if generate or st.session_state.generated:
     f"Your daily target is **{target_cal} kcal**, "
     f"with approximately **{p}g protein, {c}g carbohydrates "
     f"and {f}g fat**."
-    )st.markdown("#### Today's Meal Plan")
+    )
+    st.markdown("#### Today's Meal Plan")
     cols = st.columns(4)
     for col, (slot, item) in zip(cols, plan.items()):
         with col:
