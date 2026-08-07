@@ -298,8 +298,6 @@ if generate or st.session_state.generated:
             
     st.markdown("### 💡 Why This Plan?")
 
-    st.markdown("""
-    <div style="color:#1f2937; font-size:17px; line-height:2;">
 
     st.markdown("""
     <div style="color:#1f2937; font-size:17px; line-height:2;">
@@ -312,7 +310,7 @@ if generate or st.session_state.generated:
     
     </div>
     """, unsafe_allow_html=True)
-    
+
     
 
     if bmi >= 30 or bmi < 16 or age >= 60:
