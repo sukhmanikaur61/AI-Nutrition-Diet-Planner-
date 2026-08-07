@@ -180,8 +180,16 @@ Calorie target: {profile['cal']} kcal | Protein/Carbs/Fat (g): {profile['p']}/{p
 
 
 # ---------------- UI ----------------
-st.title("🥗 AI Nutrition & Diet Planner")
-st.caption("Personalized calorie targets, macros & meal plan — powered by rule-based logic + Gemini AI.")
+st.markdown("""
+<div class="hero">
+    <div class="hero-content">
+        <div class="hero-title">🥗 AI Nutrition & Diet Planner</div>
+        <div class="hero-subtitle">
+            Personalized nutrition powered by Python + Gemini AI
+        </div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 with st.sidebar:
     st.header("Your Profile")
