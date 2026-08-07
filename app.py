@@ -334,16 +334,6 @@ else:
 
 st.markdown("---")
 
-st.markdown(
-    "<div style='text-align:center;'>"
-    "🥗 <b>AI Nutrition & Diet Planner</b><br>"
-    "Built using Python + Streamlit + Gemini AI<br>"
-    "General wellness guidance only"
-    "</div>",
-    unsafe_allow_html=True
-)
-st.markdown("---")
-
 st.markdown("""
 <div style="
     text-align:center;
