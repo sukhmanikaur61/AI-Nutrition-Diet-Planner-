@@ -333,4 +333,12 @@ else:
     st.info("Fill your details in the sidebar and click **Generate My Diet Plan**.")
 
 st.markdown("---")
-st.caption("⚠️ General wellness guidance only — not a substitute for professional medical advice.")
+
+st.markdown(
+    "<div style='text-align:center;'>"
+    "🥗 <b>AI Nutrition & Diet Planner</b><br>"
+    "Built using Python + Streamlit + Gemini AI<br>"
+    "General wellness guidance only"
+    "</div>",
+    unsafe_allow_html=True
+)
