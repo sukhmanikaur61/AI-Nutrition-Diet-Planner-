@@ -2,7 +2,8 @@ import streamlit as st
 import google.generativeai as genai
 
 st.set_page_config(page_title="AI Nutrition & Diet Planner", page_icon="🥗", layout="centered")
-# ---------------- Custom Background & Styling ----------------
+
+# ---------------- Custom Background & Styling (single merged block) ----------------
 st.markdown("""
 <style>
 
@@ -11,7 +12,6 @@ st.markdown("""
     background-color: #eaf6ec;
 }
 
-/* Main content area */
 .main {
     background-color: #eaf6ec;
 }
@@ -32,8 +32,9 @@ p, label, span {
     color: #1f2937;
 }
 
-/* Metric cards */
-div[data-testid="metric-container"] {
+/* Metric cards (both old and new Streamlit names) */
+div[data-testid="metric-container"],
+div[data-testid="stMetric"] {
     background-color: white;
     border-radius: 14px;
     padding: 15px;
@@ -42,7 +43,8 @@ div[data-testid="metric-container"] {
 }
 
 /* Metric numbers */
-div[data-testid="metric-container"] [data-testid="stMetricValue"] {
+div[data-testid="metric-container"] [data-testid="stMetricValue"],
+div[data-testid="stMetric"] [data-testid="stMetricValue"] {
     color: #14532d !important;
 }
 
@@ -66,31 +68,40 @@ section[data-testid="stSidebar"] {
     background-color: #dff0e2;
 }
 
-/* Sidebar text */
 section[data-testid="stSidebar"] label,
 section[data-testid="stSidebar"] p,
 section[data-testid="stSidebar"] span {
     color: #1f2937 !important;
 }
 
-/* Info / warning / success boxes */
+/* Nutrition summary box - light blue */
+.st-key-nutrition_summary div[data-testid="stAlert"] {
+    background-color: #d6e9f5 !important;
+    border: none !important;
+    border-radius: 12px !important;
+}
+
+.st-key-nutrition_summary div[data-testid="stAlert"] * {
+    color: #1f2937 !important;
+    font-size: 16px !important;
+}
+
+/* AI advice box - light green */
 .st-key-ai_advice_section div[data-testid="stAlert"] {
     background-color: #C7F0D3 !important;
     border: none !important;
     border-radius: 12px !important;
 }
 
-.st-key-ai_advice_section div[data-testid="stAlert"] p,
-.st-key-ai_advice_section div[data-testid="stAlert"] li {
-    color: #334155 !important;
+.st-key-ai_advice_section div[data-testid="stAlert"] * {
+    color: #1f2937 !important;
     font-family: Arial, sans-serif !important;
     font-size: 16px !important;
     line-height: 1.6 !important;
 }
 
-.st-key-ai_advice_section div[data-testid="stAlert"] li strong {
-    color: #8BE3AC !important;
-}
+.st-key-ai_advice_section div[data-testid="stAlert"] strong {
+    color: #14532d !important;
 }
 
 /* Input boxes */
@@ -98,31 +109,13 @@ input, textarea {
     border-radius: 8px !important;
 }
 
-</style>
-""", unsafe_allow_html=True)
-st.markdown("""
-<style>
-
-/* YOUR EXISTING CSS */
-.stApp {
-    background-color: #eaf6ec;
-}
-
-.main {
-    background-color: #eaf6ec;
-}
-
-/* ...all your other CSS... */
-
-
-/* ADD THIS NEW HERO CSS */
+/* Hero banner */
 .hero {
     background-image: linear-gradient(
         rgba(255,255,255,0.25),
         rgba(255,255,255,0.25)
     ),
     url("https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1400&q=80");
-
     background-size: cover;
     background-position: center;
     height: 260px;
@@ -196,6 +189,7 @@ GOAL_ADJ = {"Lose weight": -500, "Maintain weight": 0, "Gain weight / build musc
 SLOT_SHARE = {"Breakfast": 0.25, "Lunch": 0.35, "Snacks": 0.15, "Dinner": 0.25}
 
 
+# ---------------- Calculations ----------------
 def bmr_calc(w, h, age, gender):
     return 10 * w + 6.25 * h - 5 * age + (5 if gender == "Male" else -161)
 
@@ -238,9 +232,13 @@ def meal_plan(target_cal, diet_pref, allergies):
 
 
 def ai_advice(profile):
-    prompt = f"""You are a certified nutrition assistant. Write a short (120-150 word),
-friendly, personalized diet summary with 3 practical tips for this user. Don't just
-repeat numbers, give actionable guidance.
+    prompt = f"""You are a certified nutrition assistant. Reply in exactly this structure:
+1. A friendly intro paragraph (2-3 sentences) that starts with a greeting and mentions
+   the user's age, BMI category and goal.
+2. The line: Here are three practical tips to help you succeed:
+3. A numbered list of 3 tips, each starting with a short bold title.
+4. A one-line encouraging closing sentence.
+Keep it about 120-150 words. Don't just repeat numbers, give actionable guidance.
 
 Age: {profile['age']}, Gender: {profile['gender']}, BMI: {profile['bmi']:.1f} ({profile['label']})
 Goal: {profile['goal']}, Activity: {profile['activity']}
@@ -277,6 +275,7 @@ with st.sidebar:
 
 if "generated" not in st.session_state:
     st.session_state.generated = False
+
 if generate or st.session_state.generated:
     bmr = bmr_calc(weight, height, age, gender)
     tdee = bmr * ACTIVITY[activity]
@@ -295,38 +294,35 @@ if generate or st.session_state.generated:
     col4.metric("Target", f"{target_cal} kcal")
 
     st.markdown(f"**Macros:** Protein {p}g • Carbs {c}g • Fat {f}g")
+
     st.markdown("### 📊 Your Nutrition Summary")
-    st.info(
-    f"Your daily target is **{target_cal} kcal**, "
-    f"with approximately **{p}g protein, {c}g carbohydrates "
-    f"and {f}g fat**."
-    )
+    with st.container(key="nutrition_summary"):
+        st.info(
+            f"Your daily target is **{target_cal} kcal**, "
+            f"with approximately **{p}g protein, {c}g carbohydrates "
+            f"and {f}g fat**."
+        )
+
     st.markdown("#### Today's Meal Plan")
-    
     cols = st.columns(4)
-    
     for col, (slot, item) in zip(cols, plan.items()):
         with col:
             st.markdown(f"**{slot}**")
             st.write(item["name"])
             st.caption(f"{item['cal']} kcal")
-            
+
     st.markdown("### 💡 Why This Plan?")
-
-
     st.markdown("""
     <div style="color:#1f2937; font-size:17px; line-height:2;">
-    
+
     🎯 Based on your fitness goal<br>
     🏃 Adjusted according to your activity level<br>
     🥗 Considers your diet preference<br>
     ⚠️ Checks your entered allergies<br>
     🤖 Provides additional AI-generated guidance
-    
+
     </div>
     """, unsafe_allow_html=True)
-
-    
 
     if bmi >= 30 or bmi < 16 or age >= 60:
         st.warning("Your profile may need medical supervision — please consult a certified dietitian/doctor.")
@@ -339,9 +335,13 @@ if generate or st.session_state.generated:
                     profile = dict(age=age, gender=gender, bmi=bmi, label=label, goal=goal,
                                    activity=activity, diet_pref=diet_pref, allergies=allergies,
                                    cal=target_cal, p=p, c=c, f=f)
-                    st.success(ai_advice(profile))
+                    st.session_state.advice = ai_advice(profile)
                 except Exception as e:
                     st.error(f"AI advice failed: {e}")
+
+        if st.session_state.get("advice"):
+            with st.container(key="ai_advice_section"):
+                st.success(st.session_state.advice)
     else:
         st.caption("Add `GOOGLE_API_KEY` in Streamlit secrets to enable AI advice.")
 else:
