@@ -86,14 +86,16 @@ section[data-testid="stSidebar"] span {
     font-size: 16px !important;
 }
 
-/* AI advice box - light green */
-.st-key-ai_advice_section div[data-testid="stAlert"] {
+/* AI Advice box - light green */
+.st-key-ai_advice_section {
     background-color: #C7F0D3 !important;
-    border: none !important;
-    border-radius: 12px !important;
+    padding: 20px;
+    border-radius: 12px;
 }
 
-.st-key-ai_advice_section div[data-testid="stAlert"] * {
+.st-key-ai_advice_section p,
+.st-key-ai_advice_section li,
+.st-key-ai_advice_section strong {
     color: #1f2937 !important;
     font-family: Arial, sans-serif !important;
     font-size: 16px !important;
@@ -340,8 +342,8 @@ if generate or st.session_state.generated:
                     st.error(f"AI advice failed: {e}")
 
         if st.session_state.get("advice"):
-            with st.container(key="ai_advice_section"):
-                st.success(st.session_state.advice)
+    with st.container(key="ai_advice_section"):
+        st.markdown(st.session_state.advice)
     else:
         st.caption("Add `GOOGLE_API_KEY` in Streamlit secrets to enable AI advice.")
 else:
