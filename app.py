@@ -2,6 +2,7 @@ import streamlit as st
 import google.generativeai as genai
 
 st.set_page_config(page_title="AI Nutrition & Diet Planner", page_icon="🥗", layout="centered")
+
 # ---------------- Styling ----------------
 st.markdown("""
 <style>
@@ -93,6 +94,71 @@ ACTIVITY = {
 }
 GOAL_ADJ = {"Lose weight": -500, "Maintain weight": 0, "Gain weight / build muscle": 400}
 SLOT_SHARE = {"Breakfast": 0.25, "Lunch": 0.35, "Snacks": 0.15, "Dinner": 0.25}
+
+
+# ---------------- Calculations ----------------
+def bmr_calc(w, h, age, gender):
+    return 10 * w + 6.25 * h - 5 * age + (5 if gender == "Male" else -161)
+
+
+def bmi_calc(w, h):
+    return w / ((h / 100) ** 2)
+
+
+def bmi_label(bmi):
+    if bmi < 18.5:
+        return "Underweight"
+    if bmi < 25:
+        return "Normal"
+    if bmi < 30:
+        return "Overweight"
+    return "Obese"
+
+
+def macro_split(cal, goal):
+    ratios = {
+        "Lose weight": (0.35, 0.35, 0.30),
+        "Gain weight / build muscle": (0.30, 0.45, 0.25),
+    }.get(goal, (0.25, 0.50, 0.25))
+    p, c, f = ratios
+    return round(cal * p / 4), round(cal * c / 4), round(cal * f / 9)
+
+
+def meal_plan(target_cal, diet_pref, allergies):
+    banned = [a.strip().lower() for a in allergies.split(",") if a.strip()]
+    plan = {}
+    for slot, budget_share in SLOT_SHARE.items():
+        options = [
+            food for food in FOOD_DB[slot]
+            if (diet_pref == "No preference" or diet_pref.lower() in food["tags"])
+            and not any(b in food["name"].lower() for b in banned)
+        ] or FOOD_DB[slot]
+        budget = target_cal * budget_share
+        plan[slot] = min(options, key=lambda x: abs(x["cal"] - budget))
+    return plan
+
+
+def ai_advice(profile):
+    prompt = f"""You are a helpful nutrition assistant. Give practical, general wellness guidance.
+Reply with a friendly introduction mentioning age, BMI category and goal; then give
+three numbered practical tips, each with a short bold title, and one encouraging closing.
+Keep the complete answer around 80-100 words. Be concise and practical.
+
+Age: {profile['age']}, Gender: {profile['gender']}, BMI: {profile['bmi']:.1f} ({profile['label']})
+Goal: {profile['goal']}, Activity: {profile['activity']}
+Diet preference: {profile['diet_pref']}, Allergies: {profile['allergies'] or 'None'}
+Calorie target: {profile['cal']} kcal | Protein/Carbs/Fat (g): {profile['p']}/{profile['c']}/{profile['f']}
+"""
+    response = gemini_model.generate_content(
+        prompt,
+        generation_config={"max_output_tokens": 300},
+        request_options={"timeout": 30},
+    )
+    if not response or not getattr(response, "text", None):
+        raise RuntimeError("Gemini returned an empty response. Please try again.")
+    return response.text
+
+
 # ---------------- UI ----------------
 st.markdown("""
 <div class="hero">
@@ -197,5 +263,3 @@ else:
 st.markdown("---")
 st.caption("⚠️ General wellness guidance only — not a substitute for professional medical advice.")
 
-
-   
