@@ -74,21 +74,22 @@ section[data-testid="stSidebar"] span {
 }
 
 /* Info / warning / success boxes */
-div[data-testid="stAlert"],
-div[data-testid="stAlert"] > div {
-    background-color: #d1fae5 !important;
-    background: #d1fae5 !important;
-    border: 1px solid #a7f3d0 !important;
+.st-key-ai_advice_section div[data-testid="stAlert"] {
+    background-color: #C7F0D3 !important;
+    border: none !important;
     border-radius: 12px !important;
 }
 
-div[data-testid="stAlert"] *,
-div[data-testid="stAlert"] p,
-div[data-testid="stAlert"] li {
-    color: #14532d !important;
+.st-key-ai_advice_section div[data-testid="stAlert"] p,
+.st-key-ai_advice_section div[data-testid="stAlert"] li {
+    color: #334155 !important;
     font-family: Arial, sans-serif !important;
     font-size: 16px !important;
     line-height: 1.6 !important;
+}
+
+.st-key-ai_advice_section div[data-testid="stAlert"] li strong {
+    color: #8BE3AC !important;
 }
 }
 
