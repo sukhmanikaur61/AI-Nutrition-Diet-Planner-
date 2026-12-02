@@ -25,10 +25,21 @@ section[data-testid="stSidebar"] label,
 section[data-testid="stSidebar"] p,
 section[data-testid="stSidebar"] span { color: #1f2937 !important; }
 .st-key-nutrition_summary {
-    background: #d6e9f5 !important; padding: 16px; border-radius: 12px;
+    background: #d6e9f5 !important;
+    padding: 16px !important;
+    border-radius: 12px !important;
+    border: none !important;
 }
-.st-key-nutrition_summary div[data-testid="stAlert"] {
-    background: transparent !important; border: none !important;
+
+.st-key-nutrition_summary [data-testid="stAlert"] {
+    background: #d6e9f5 !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #1f2937 !important;
+}
+
+.st-key-nutrition_summary [data-testid="stAlert"] * {
+    color: #1f2937 !important;
 }
 .st-key-ai_advice_section {
     background: #C7F0D3 !important;
