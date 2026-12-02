@@ -1,4 +1,5 @@
-
+import streamlit as st
+import google.generativeai as genai
 
 def meal_plan(target_cal, diet_pref, allergies):
     banned = [a.strip().lower() for a in allergies.split(",") if a.strip()]
