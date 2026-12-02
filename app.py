@@ -84,7 +84,7 @@ GEMINI_AVAILABLE = False
 gemini_model = None
 try:
     genai.configure(api_key=st.secrets["GOOGLE_API_KEY"])
-    gemini_model = genai.GenerativeModel("gemini-3.6-flash-lite")
+    gemini_model = genai.GenerativeModel("gemini-3.5-flash-lite")
     GEMINI_AVAILABLE = True
 except Exception:
     GEMINI_AVAILABLE = False
