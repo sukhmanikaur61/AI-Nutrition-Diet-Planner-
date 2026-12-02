@@ -340,10 +340,9 @@ if generate or st.session_state.generated:
                     st.session_state.advice = ai_advice(profile)
                 except Exception as e:
                     st.error(f"AI advice failed: {e}")
-
-        if st.session_state.get("advice"):
-    with st.container(key="ai_advice_section"):
-        st.markdown(st.session_state.advice)
+                    if st.session_state.get("advice"):
+                        with st.container(key="ai_advice_section"):
+                            st.markdown(st.session_state.advice)
     else:
         st.caption("Add `GOOGLE_API_KEY` in Streamlit secrets to enable AI advice.")
 else:
