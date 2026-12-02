@@ -1,4 +1,98 @@
+import streamlit as st
+import google.generativeai as genai
 
+st.set_page_config(page_title="AI Nutrition & Diet Planner", page_icon="🥗", layout="centered")
+# ---------------- Styling ----------------
+st.markdown("""
+<style>
+.stApp, .main { background-color: #eaf6ec; }
+h1 { color: #14532d !important; font-weight: 800; }
+h2, h3, h4 { color: #166534 !important; }
+p, label, span { color: #1f2937; }
+div[data-testid="metric-container"], div[data-testid="stMetric"] {
+    background: white; border-radius: 14px; padding: 15px;
+    border: 1px solid #cde5d1; box-shadow: 0 3px 10px rgba(0,0,0,.08);
+}
+div[data-testid="stMetricValue"] { color: #14532d !important; }
+.stButton > button {
+    background: #2e7d32; color: white !important; border-radius: 10px;
+    border: none; font-weight: 600; padding: 10px 20px;
+}
+.stButton > button:hover { background: #1b5e20; color: white !important; }
+section[data-testid="stSidebar"] { background: #dff0e2; }
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span { color: #1f2937 !important; }
+.st-key-nutrition_summary {
+    background: #d6e9f5 !important; padding: 16px; border-radius: 12px;
+}
+.st-key-nutrition_summary div[data-testid="stAlert"] {
+    background: transparent !important; border: none !important;
+}
+.st-key-ai_advice_section {
+    background: #C7F0D3 !important; padding: 18px 20px; border-radius: 12px;
+}
+.st-key-ai_advice_section p, .st-key-ai_advice_section li,
+.st-key-ai_advice_section strong {
+    color: #1f2937 !important; font-family: Arial, sans-serif !important;
+    font-size: 16px !important; line-height: 1.6 !important;
+}
+input, textarea { border-radius: 8px !important; }
+.hero {
+    background-image: linear-gradient(rgba(255,255,255,.25), rgba(255,255,255,.25)),
+    url("https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1400&q=80");
+    background-size: cover; background-position: center; height: 260px;
+    border-radius: 20px; display: flex; align-items: center;
+    justify-content: center; text-align: center; margin-bottom: 25px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.12);
+}
+.hero-content { background: rgba(255,255,255,.88); padding: 20px 35px; border-radius: 15px; }
+.hero-title { font-size: 38px; font-weight: 800; color: #14532d; margin-bottom: 5px; }
+.hero-subtitle { font-size: 17px; color: #374151; }
+</style>
+""", unsafe_allow_html=True)
+
+# ---------------- Gemini setup ----------------
+GEMINI_AVAILABLE = False
+gemini_model = None
+try:
+    genai.configure(api_key=st.secrets["GOOGLE_API_KEY"])
+    gemini_model = genai.GenerativeModel("gemini-3.1-flash-lite")
+    GEMINI_AVAILABLE = True
+except Exception:
+    GEMINI_AVAILABLE = False
+
+# ---------------- Food database ----------------
+FOOD_DB = {
+    "Breakfast": [
+        {"name": "Oats with milk & banana", "cal": 350, "tags": ["veg"]},
+        {"name": "Egg white omelette + toast", "cal": 320, "tags": ["non-veg"]},
+        {"name": "Greek yogurt + berries", "cal": 280, "tags": ["veg"]},
+    ],
+    "Lunch": [
+        {"name": "Grilled chicken + brown rice + salad", "cal": 520, "tags": ["non-veg"]},
+        {"name": "Dal, roti, sabzi & curd", "cal": 480, "tags": ["veg"]},
+        {"name": "Paneer tikka bowl with quinoa", "cal": 500, "tags": ["veg"]},
+    ],
+    "Snacks": [
+        {"name": "Roasted chana + fruit", "cal": 180, "tags": ["veg"]},
+        {"name": "Protein shake", "cal": 200, "tags": ["veg", "non-veg"]},
+    ],
+    "Dinner": [
+        {"name": "Grilled fish + steamed vegetables", "cal": 420, "tags": ["non-veg"]},
+        {"name": "Vegetable khichdi + curd", "cal": 400, "tags": ["veg"]},
+        {"name": "Tofu stir-fry with noodles", "cal": 430, "tags": ["veg"]},
+    ],
+}
+
+ACTIVITY = {
+    "Sedentary": 1.2,
+    "Lightly active": 1.375,
+    "Moderately active": 1.55,
+    "Very active": 1.725,
+}
+GOAL_ADJ = {"Lose weight": -500, "Maintain weight": 0, "Gain weight / build muscle": 400}
+SLOT_SHARE = {"Breakfast": 0.25, "Lunch": 0.35, "Snacks": 0.15, "Dinner": 0.25}
 # ---------------- UI ----------------
 st.markdown("""
 <div class="hero">
@@ -104,4 +198,4 @@ st.markdown("---")
 st.caption("⚠️ General wellness guidance only — not a substitute for professional medical advice.")
 
 
-
+   
