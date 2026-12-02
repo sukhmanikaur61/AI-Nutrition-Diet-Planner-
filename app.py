@@ -1,263 +1,10 @@
-import streamlit as st
-import google.generativeai as genai
-
-st.set_page_config(page_title="AI Nutrition & Diet Planner", page_icon="🥗", layout="centered")
-
-# ---------------- Custom Background & Styling (single merged block) ----------------
-st.markdown("""
-<style>
-
-/* Main page background */
-.stApp {
-    background-color: #eaf6ec;
-}
-
-.main {
-    background-color: #eaf6ec;
-}
-
-/* Main title */
-h1 {
-    color: #14532d !important;
-    font-weight: 800;
-}
-
-/* Headings */
-h2, h3, h4 {
-    color: #166534 !important;
-}
-
-/* Normal text */
-p, label, span {
-    color: #1f2937;
-}
-
-/* Metric cards (both old and new Streamlit names) */
-div[data-testid="metric-container"],
-div[data-testid="stMetric"] {
-    background-color: white;
-    border-radius: 14px;
-    padding: 15px;
-    border: 1px solid #cde5d1;
-    box-shadow: 0px 3px 10px rgba(0,0,0,0.08);
-}
-
-/* Metric numbers */
-div[data-testid="metric-container"] [data-testid="stMetricValue"],
-div[data-testid="stMetric"] [data-testid="stMetricValue"] {
-    color: #14532d !important;
-}
-
-/* Buttons */
-.stButton > button {
-    background-color: #2e7d32;
-    color: white !important;
-    border-radius: 10px;
-    border: none;
-    font-weight: 600;
-    padding: 10px 20px;
-}
-
-.stButton > button:hover {
-    background-color: #1b5e20;
-    color: white !important;
-}
-
-/* Sidebar */
-section[data-testid="stSidebar"] {
-    background-color: #dff0e2;
-}
-
-section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] p,
-section[data-testid="stSidebar"] span {
-    color: #1f2937 !important;
-}
-
-/* Nutrition summary box - light blue */
-.st-key-nutrition_summary div[data-testid="stAlert"] {
-    background-color: #d6e9f5 !important;
-    border: none !important;
-    border-radius: 12px !important;
-}
-
-.st-key-nutrition_summary div[data-testid="stAlert"] * {
-    color: #1f2937 !important;
-    font-size: 16px !important;
-}
-
-/* AI Advice box - light green */
-.st-key-ai_advice_section {
-    background-color: #C7F0D3 !important;
-    padding: 20px;
-    border-radius: 12px;
-}
-
-.st-key-ai_advice_section p,
-.st-key-ai_advice_section li,
-.st-key-ai_advice_section strong {
-    color: #1f2937 !important;
-    font-family: Arial, sans-serif !important;
-    font-size: 16px !important;
-    line-height: 1.6 !important;
-}
-
-.st-key-ai_advice_section div[data-testid="stAlert"] strong {
-    color: #14532d !important;
-}
-
-/* Input boxes */
-input, textarea {
-    border-radius: 8px !important;
-}
-
-/* Hero banner */
-.hero {
-    background-image: linear-gradient(
-        rgba(255,255,255,0.25),
-        rgba(255,255,255,0.25)
-    ),
-    url("https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1400&q=80");
-    background-size: cover;
-    background-position: center;
-    height: 260px;
-    border-radius: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    margin-bottom: 25px;
-    box-shadow: 0px 5px 15px rgba(0,0,0,0.12);
-}
-
-.hero-content {
-    background: rgba(255,255,255,0.88);
-    padding: 20px 35px;
-    border-radius: 15px;
-}
-
-.hero-title {
-    font-size: 38px;
-    font-weight: 800;
-    color: #14532d;
-    margin-bottom: 5px;
-}
-
-.hero-subtitle {
-    font-size: 17px;
-    color: #374151;
-}
-
-</style>
-""", unsafe_allow_html=True)
-
-# ---------------- Gemini setup ----------------
-GEMINI_AVAILABLE = False
-try:
-    genai.configure(api_key=st.secrets["GOOGLE_API_KEY"])
-    gemini_model = genai.GenerativeModel("gemini-3.1-flash-lite")
-    GEMINI_AVAILABLE = True
-except Exception:
-    GEMINI_AVAILABLE = False
-
-# ---------------- Food database ----------------
-FOOD_DB = {
-    "Breakfast": [
-        {"name": "Oats with milk & banana", "cal": 350, "tags": ["veg"]},
-        {"name": "Egg white omelette + toast", "cal": 320, "tags": ["non-veg"]},
-        {"name": "Greek yogurt + berries", "cal": 280, "tags": ["veg"]},
-    ],
-    "Lunch": [
-        {"name": "Grilled chicken + brown rice + salad", "cal": 520, "tags": ["non-veg"]},
-        {"name": "Dal, roti, sabzi & curd", "cal": 480, "tags": ["veg"]},
-        {"name": "Paneer tikka bowl with quinoa", "cal": 500, "tags": ["veg"]},
-    ],
-    "Snacks": [
-        {"name": "Roasted chana + fruit", "cal": 180, "tags": ["veg"]},
-        {"name": "Protein shake", "cal": 200, "tags": ["veg", "non-veg"]},
-    ],
-    "Dinner": [
-        {"name": "Grilled fish + steamed vegetables", "cal": 420, "tags": ["non-veg"]},
-        {"name": "Vegetable khichdi + curd", "cal": 400, "tags": ["veg"]},
-        {"name": "Tofu stir-fry with noodles", "cal": 430, "tags": ["veg"]},
-    ],
-}
-
-ACTIVITY = {
-    "Sedentary": 1.2, "Lightly active": 1.375,
-    "Moderately active": 1.55, "Very active": 1.725,
-}
-GOAL_ADJ = {"Lose weight": -500, "Maintain weight": 0, "Gain weight / build muscle": 400}
-SLOT_SHARE = {"Breakfast": 0.25, "Lunch": 0.35, "Snacks": 0.15, "Dinner": 0.25}
-
-
-# ---------------- Calculations ----------------
-def bmr_calc(w, h, age, gender):
-    return 10 * w + 6.25 * h - 5 * age + (5 if gender == "Male" else -161)
-
-
-def bmi_calc(w, h):
-    return w / ((h / 100) ** 2)
-
-
-def bmi_label(bmi):
-    if bmi < 18.5:
-        return "Underweight"
-    if bmi < 25:
-        return "Normal"
-    if bmi < 30:
-        return "Overweight"
-    return "Obese"
-
-
-def macro_split(cal, goal):
-    ratios = {
-        "Lose weight": (0.35, 0.35, 0.30),
-        "Gain weight / build muscle": (0.30, 0.45, 0.25),
-    }.get(goal, (0.25, 0.50, 0.25))
-    p, c, f = ratios
-    return round(cal * p / 4), round(cal * c / 4), round(cal * f / 9)
-
-
-def meal_plan(target_cal, diet_pref, allergies):
-    banned = [a.strip().lower() for a in allergies.split(",") if a.strip()]
-    plan = {}
-    for slot, budget_share in SLOT_SHARE.items():
-        options = [
-            f for f in FOOD_DB[slot]
-            if (diet_pref == "No preference" or diet_pref.lower() in f["tags"])
-            and not any(b in f["name"].lower() for b in banned)
-        ] or FOOD_DB[slot]
-        budget = target_cal * budget_share
-        plan[slot] = min(options, key=lambda x: abs(x["cal"] - budget))
-    return plan
-
-
-def ai_advice(profile):
-    prompt = f"""You are a certified nutrition assistant. Reply in exactly this structure:
-1. A friendly intro paragraph (2-3 sentences) that starts with a greeting and mentions
-   the user's age, BMI category and goal.
-2. The line: Here are three practical tips to help you succeed:
-3. A numbered list of 3 tips, each starting with a short bold title.
-4. A one-line encouraging closing sentence.
-Keep it about 120-150 words. Don't just repeat numbers, give actionable guidance.
-
-Age: {profile['age']}, Gender: {profile['gender']}, BMI: {profile['bmi']:.1f} ({profile['label']})
-Goal: {profile['goal']}, Activity: {profile['activity']}
-Diet preference: {profile['diet_pref']}, Allergies: {profile['allergies'] or 'None'}
-Calorie target: {profile['cal']} kcal | Protein/Carbs/Fat (g): {profile['p']}/{profile['c']}/{profile['f']}
-"""
-    return gemini_model.generate_content(prompt).text
-
 
 # ---------------- UI ----------------
 st.markdown("""
 <div class="hero">
     <div class="hero-content">
         <div class="hero-title">🥗 AI Nutrition & Diet Planner</div>
-        <div class="hero-subtitle">
-            Personalized nutrition powered by Python + Gemini AI
-        </div>
+        <div class="hero-subtitle">Personalized nutrition powered by Python + Gemini AI</div>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -277,8 +24,14 @@ with st.sidebar:
 
 if "generated" not in st.session_state:
     st.session_state.generated = False
+if "advice" not in st.session_state:
+    st.session_state.advice = ""
 
-if generate or st.session_state.generated:
+if generate:
+    st.session_state.generated = True
+    st.session_state.advice = ""
+
+if st.session_state.generated:
     bmr = bmr_calc(weight, height, age, gender)
     tdee = bmr * ACTIVITY[activity]
     target_cal = max(1200, round(tdee + GOAL_ADJ[goal]))
@@ -286,7 +39,6 @@ if generate or st.session_state.generated:
     label = bmi_label(bmi)
     p, c, f = macro_split(target_cal, goal)
     plan = meal_plan(target_cal, diet_pref, allergies)
-    st.session_state.generated = True
 
     st.subheader(f"Hi {name}, here's your plan 👋")
     col1, col2, col3, col4 = st.columns(4)
@@ -294,15 +46,13 @@ if generate or st.session_state.generated:
     col2.metric("BMR", f"{bmr:.0f} kcal")
     col3.metric("TDEE", f"{tdee:.0f} kcal")
     col4.metric("Target", f"{target_cal} kcal")
-
     st.markdown(f"**Macros:** Protein {p}g • Carbs {c}g • Fat {f}g")
 
     st.markdown("### 📊 Your Nutrition Summary")
     with st.container(key="nutrition_summary"):
         st.info(
             f"Your daily target is **{target_cal} kcal**, "
-            f"with approximately **{p}g protein, {c}g carbohydrates "
-            f"and {f}g fat**."
+            f"with approximately **{p}g protein, {c}g carbohydrates and {f}g fat**."
         )
 
     st.markdown("#### Today's Meal Plan")
@@ -316,13 +66,11 @@ if generate or st.session_state.generated:
     st.markdown("### 💡 Why This Plan?")
     st.markdown("""
     <div style="color:#1f2937; font-size:17px; line-height:2;">
-
     🎯 Based on your fitness goal<br>
     🏃 Adjusted according to your activity level<br>
     🥗 Considers your diet preference<br>
     ⚠️ Checks your entered allergies<br>
     🤖 Provides additional AI-generated guidance
-
     </div>
     """, unsafe_allow_html=True)
 
@@ -332,17 +80,21 @@ if generate or st.session_state.generated:
     st.markdown("#### 🤖 AI-Generated Advice")
     if GEMINI_AVAILABLE:
         if st.button("Get AI Diet Advice (Gemini)"):
-            with st.spinner("Generating..."):
+            with st.spinner("Generating advice... (up to 30 seconds)"):
                 try:
-                    profile = dict(age=age, gender=gender, bmi=bmi, label=label, goal=goal,
-                                   activity=activity, diet_pref=diet_pref, allergies=allergies,
-                                   cal=target_cal, p=p, c=c, f=f)
+                    profile = {
+                        "age": age, "gender": gender, "bmi": bmi, "label": label,
+                        "goal": goal, "activity": activity, "diet_pref": diet_pref,
+                        "allergies": allergies, "cal": target_cal, "p": p, "c": c, "f": f,
+                    }
                     st.session_state.advice = ai_advice(profile)
                 except Exception as e:
-                    st.error(f"AI advice failed: {e}")
-                    if st.session_state.get("advice"):
-                        with st.container(key="ai_advice_section"):
-                            st.markdown(st.session_state.advice)
+                    st.session_state.advice = ""
+                    st.error(f"AI advice could not be generated: {e}")
+
+        if st.session_state.advice:
+            with st.container(key="ai_advice_section"):
+                st.markdown(st.session_state.advice)
     else:
         st.caption("Add `GOOGLE_API_KEY` in Streamlit secrets to enable AI advice.")
 else:
@@ -350,3 +102,6 @@ else:
 
 st.markdown("---")
 st.caption("⚠️ General wellness guidance only — not a substitute for professional medical advice.")
+
+
+
