@@ -145,7 +145,7 @@ st.markdown("""
 GEMINI_AVAILABLE = False
 try:
     genai.configure(api_key=st.secrets["GOOGLE_API_KEY"])
-    gemini_model = genai.GenerativeModel("gemini-3.5-flash")
+    gemini_model = genai.GenerativeModel("gemini-3.1-flash-lite")
     GEMINI_AVAILABLE = True
 except Exception:
     GEMINI_AVAILABLE = False
