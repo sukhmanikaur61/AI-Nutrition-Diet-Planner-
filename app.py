@@ -31,12 +31,14 @@ section[data-testid="stSidebar"] span { color: #1f2937 !important; }
     background: transparent !important; border: none !important;
 }
 .st-key-ai_advice_section {
-    background: #C7F0D3 !important; padding: 18px 20px; border-radius: 12px;
+    background-color: #C7F0D3 !important;
+    padding: 20px !important;
+    border-radius: 12px !important;
 }
-.st-key-ai_advice_section p, .st-key-ai_advice_section li,
-.st-key-ai_advice_section strong {
-    color: #1f2937 !important; font-family: Arial, sans-serif !important;
-    font-size: 16px !important; line-height: 1.6 !important;
+
+.st-key-ai_advice_section * {
+    color: #1f2937 !important;
+    font-family: Arial, sans-serif !important;
 }
 input, textarea { border-radius: 8px !important; }
 .hero {
